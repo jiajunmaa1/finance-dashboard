@@ -1,0 +1,75 @@
+name: Refresh data and deploy
+
+on:
+  schedule:
+    # Twice daily (UTC). 21:17 UTC ≈ 8am Sydney, after US data/markets close;
+    # 08:17 UTC ≈ 7pm Sydney, after the RBA updates its daily tables.
+    - cron: "17 21 * * *"
+    - cron: "17 8 * * *"
+  workflow_dispatch: {}        # "Run workflow" button for a manual refresh
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "site/**", "tests/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      # Previous bundle = fallback when a source is down during this run.
+      - name: Restore previous data
+        uses: actions/cache/restore@v4
+        with:
+          path: site/data
+          key: macro-data-${{ github.run_id }}
+          restore-keys: macro-data-
+
+      - name: Refresh data
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          # If the cache was evicted, seed the fallback from the live site instead.
+          SEED_URL: ${{ steps.pages.outputs.base_url }}
+        run: python -m pipeline
+
+      - name: Save data for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: site/data
+          key: macro-data-${{ github.run_id }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

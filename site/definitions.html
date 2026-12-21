@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indicator definitions</title>
+  <meta name="description" content="How to interpret the macro indicators on this dashboard: policy rates, projections, inflation, unemployment, yields, the yield curve, volatility and credit spreads.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body data-page="definitions">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Macro Monitor <span>· US &amp; AU</span></a>
+      <nav class="nav" aria-label="Pages">
+        <a href="index.html">United States</a>
+        <a href="australia.html">Australia</a>
+        <a href="definitions.html" aria-current="page">Definitions</a>
+      </nav>
+      <button type="button" class="icon-btn" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head"><h1>How to read the indicators</h1></div>
+
+    <div class="defs">
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#reading">Using the dashboard</a></li>
+          <li><a href="#equivalents">US ↔ AU equivalents</a></li>
+          <li><a href="#policy-rate">Policy rate</a></li>
+          <li><a href="#fomc-projections">Central bank projections</a></li>
+          <li><a href="#market-implied">Market-implied path</a></li>
+          <li><a href="#cpi">CPI inflation</a></li>
+          <li><a href="#core-inflation">Core inflation</a></li>
+          <li><a href="#unemployment">Unemployment</a></li>
+          <li><a href="#bond-yields">Bond yields</a></li>
+          <li><a href="#yield-curve">Yield curve</a></li>
+          <li><a href="#vix">VIX &amp; A-VIX</a></li>
+          <li><a href="#credit-spreads">Junk &amp; IG spreads</a></li>
+          <li><a href="#bbb-spreads">AU corporate spreads</a></li>
+          <li><a href="#balance-sheet">Central bank balance sheet</a></li>
+          <li><a href="#liquidity-quadrant">Liquidity regime quadrant</a></li>
+          <li><a href="#together">Reading them together</a></li>
+          <li><a href="#caveats">Caveats</a></li>
+        </ol>
+      </nav>
+
+      <div class="def-body">
+        <p class="lede">Each indicator answers a different question about the economy or markets. None of them is a forecast on its own. They are most useful read together, and against their own history.</p>
+
+        <section class="def-card" id="reading">
+          <h2>Using the dashboard</h2>
+          <ul>
+            <li><strong>Tiles</strong> show the latest reading and its change. For monthly data the change is <em>vs the previous release</em>; for daily market data it is <em>vs about one month earlier</em>. Changes in rates are in percentage points (pp): 0.25 pp = 25 basis points.</li>
+            <li><strong>Hover</strong> any chart to see every series at that date. When series have different frequencies (daily vs monthly), the tooltip notes the date of each observation shown.</li>
+            <li><strong>Range</strong> presets (1Y–Max) or the date pickers set the window for every chart at once. The <strong>Show</strong> chips filter charts by theme. Click legend items to hide or show a series.</li>
+            <li><strong>Dashed lines with dots</strong> are projections, not data. <strong>Grey shading</strong> on US charts marks NBER-dated recessions.</li>
+            <li><strong>Badges:</strong> <span class="badge warn">⟳ Stale</span> means the last refresh of that source failed and the chart shows the last good copy. <span class="badge warn">⏱ Source lagging</span> means the newest observation is older than usual (often a release delay or a discontinued series). <span class="badge err">⚠ Unavailable</span> means there is no data at all.</li>
+            <li><strong>Table / CSV</strong> under each chart gives the underlying numbers.</li>
+          </ul>
+        </section>
+
+        <section class="def-card" id="equivalents">
+          <h2>US ↔ Australia equivalents</h2>
+          <p class="where">The two pages mirror each other. Where there's no exact match in Australia, the closest available measure is used.</p>
+          <div class="table-scroll">
+            <table class="compare">
+              <thead><tr><th>Concept</th><th>United States</th><th>Australia</th><th>Difference to keep in mind</th></tr></thead>
+              <tbody>
+                <tr><td>Policy rate</td><td>Fed funds rate (effective + target range)</td><td>RBA cash rate target</td><td>The Fed targets a 25 bp range; the RBA targets a single rate.</td></tr>
+                <tr><td>Expected path</td><td>FOMC median projections (“dot plot”)</td><td>Bank bill rates (1/3/6-month) vs cash rate</td><td>The RBA doesn't publish its own rate projections, so the market's pricing is shown instead.</td></tr>
+                <tr><td>Headline inflation</td><td>CPI, YoY (monthly)</td><td>CPI, YoY (quarterly history, monthly from 2025)</td><td>The ABS moved to a complete monthly CPI in late 2025.</td></tr>
+                <tr><td>Core inflation</td><td>Core CPI, core PCE (the Fed's target measure)</td><td>Trimmed mean CPI (the RBA's preferred core measure)</td><td>Different methods: the US excludes food and energy; Australia trims the most extreme price changes.</td></tr>
+                <tr><td>Inflation target</td><td>2% PCE inflation</td><td>2–3% band, aiming for the 2.5% midpoint</td><td></td></tr>
+                <tr><td>Unemployment</td><td>BLS unemployment rate</td><td>ABS unemployment rate (SA and trend)</td><td>Definitions are broadly comparable (ILO-based).</td></tr>
+                <tr><td>Bond yields</td><td>Treasuries: 3M, 2Y, 10Y, 30Y</td><td>Commonwealth bonds (AGS): 2Y, 3Y, 5Y, 10Y</td><td>The 3Y and 10Y are Australia's futures benchmarks.</td></tr>
+                <tr><td>Equity volatility</td><td>CBOE VIX</td><td>S&amp;P/ASX 200 VIX (A-VIX)</td><td>The A-VIX market is thinner, so it can move in jumps.</td></tr>
+                <tr><td>Credit risk</td><td>High-yield (junk) and investment-grade OAS</td><td>BBB and A non-financial corporate spreads to AGS</td><td>Australia has almost no public junk bond market; BBB is the riskiest broad rating bucket.</td></tr>
+                <tr><td>Balance sheet</td><td>Fed total assets (H.4.1, weekly)</td><td>RBA total assets (table A1, weekly)</td><td>The RBA's balance sheet has shrunk mostly passively since 2022 as pandemic-era loans and bonds mature.</td></tr>
+                <tr><td>Liquidity regime</td><td>Quadrant: Fed balance sheet growth vs real fed funds rate</td><td>Not shown</td><td>The RBA's balance sheet has been shrinking passively and the ASX tracks global liquidity, so the US view is the more useful one.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="def-card" id="policy-rate">
+          <h2>Policy rate</h2>
+          <p class="where">US: effective federal funds rate and FOMC target range · AU: RBA cash rate target</p>
+          <h3>What it is</h3>
+          <p>The overnight interest rate the central bank sets to steer the economy. It anchors every other borrowing cost: mortgages, business loans, deposit rates and, indirectly, bond yields and asset prices.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Rising (tightening):</strong> the central bank is trying to cool demand and bring inflation down.</li>
+            <li><strong>Falling (easing):</strong> it is supporting growth, usually because inflation is under control or the economy is weakening.</li>
+            <li>The useful question is whether policy is <em>restrictive</em> or <em>stimulatory</em>. Compare the rate with inflation (the <em>real</em> policy rate) and with the estimated neutral rate (on the US chart, the dashed “longer-run median” line).</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Policy works with long and variable lags, often 12–24 months, so today's economy reflects decisions made a year or more ago.</p>
+        </section>
+
+        <section class="def-card" id="fomc-projections">
+          <h2>Central bank projections</h2>
+          <p class="where">US: FOMC Summary of Economic Projections (median), released quarterly</p>
+          <h3>What it is</h3>
+          <p>Four times a year each FOMC participant writes down where they think the fed funds rate, unemployment and inflation will be at the end of each of the next few years, and in the “longer run”. The dashboard plots the <strong>median</strong> of those projections as dots at each year-end.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Projected rate below the current rate:</strong> the committee expects to cut. <strong>Above:</strong> it expects to hike.</li>
+            <li>The gap between the actual rate and the dots shows how far policy is expected to move. Compare it with market pricing (the 2-year Treasury yield is a good proxy) to see whether markets agree with the Fed.</li>
+            <li>The <strong>longer-run median</strong> is the committee's estimate of the neutral rate, the level that neither stimulates nor restrains the economy.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Projections are <em>not promises</em>. They are revised every quarter and have often been wrong by a wide margin. Only the latest projection set is shown.</p>
+          <p><strong>Australia:</strong> the RBA doesn't publish a rate projection. Its Statement on Monetary Policy forecasts are conditioned on <em>market</em> pricing for the cash rate, so the <a href="#market-implied">market-implied path</a> is the closest equivalent.</p>
+        </section>
+
+        <section class="def-card" id="market-implied">
+          <h2>Market-implied rate path</h2>
+          <p class="where">AU: 1-, 3- and 6-month bank bill rates (BABs/NCDs) vs the cash rate · RBA table F1</p>
+          <h3>What it is</h3>
+          <p>Short-term money-market rates price in where traders expect the cash rate to average over the coming months. A 6-month bill rate reflects the expected path of the cash rate over the next six months, plus a small premium for bank credit and term risk.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Bill rates rising above the cash rate</strong> (wider than the usual premium): the market is pricing hikes.</li>
+            <li><strong>Bill rates falling below the cash rate:</strong> the market is pricing cuts.</li>
+            <li>The <strong>“6m bank bill − cash”</strong> tile summarises this. Because bills carry a premium, a reading of roughly +0.05 to +0.20 pp is consistent with <em>no change</em>. Readings clearly above that point to hikes, and readings below zero point to cuts.</li>
+          </ul>
+          <div class="scale">
+            <div><strong>&lt; 0 pp</strong>Cuts priced</div>
+            <div><strong>0 to +0.2 pp</strong>Roughly on hold (normal premium)</div>
+            <div><strong>&gt; +0.25 pp</strong>Hikes priced</div>
+          </div>
+          <h3>Watch out for</h3>
+          <p>During funding stress (e.g. 2008, March 2020) the bank credit premium widens, which can look like hike expectations. The RBA's overnight indexed swap (OIS) series, a purer read, were discontinued in December 2022. Professional desks use ASX 30-day interbank futures, which have no free API.</p>
+        </section>
+
+        <section class="def-card" id="cpi">
+          <h2>CPI inflation (headline)</h2>
+          <p class="where">US: CPI-U, BLS (monthly) · AU: CPI, ABS (quarterly history; complete monthly CPI from 2025)</p>
+          <h3>What it is</h3>
+          <p>The percentage change in the price of a broad basket of consumer goods and services over the past 12 months.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Compare with the target: <strong>2%</strong> for the Fed (measured on PCE, which usually runs a little below CPI) and the <strong>2–3% band</strong> for the RBA (shaded on the AU chart).</li>
+            <li>Inflation persistently above target means pressure for higher rates, or for rates staying high for longer. Inflation falling towards target opens the door to cuts.</li>
+            <li>The direction and momentum matter as much as the level. A 4% reading that's falling fast is very different from a 4% reading that's rising.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Headline CPI is swayed by volatile items (fuel, food, travel) and one-off government measures such as energy rebates. Central banks look through these to <a href="#core-inflation">core inflation</a>.</p>
+        </section>
+
+        <section class="def-card" id="core-inflation">
+          <h2>Core inflation</h2>
+          <p class="where">US: core CPI and core PCE (ex food &amp; energy) · AU: trimmed mean CPI</p>
+          <h3>What it is</h3>
+          <p>Measures that strip out noise to show the underlying trend. US core measures exclude food and energy. Australia's <strong>trimmed mean</strong> drops the 15% of items with the largest price rises and the 15% with the largest falls in each period, then averages the rest.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Core is what central banks actually set policy on. <strong>Core PCE</strong> is the Fed's preferred measure; <strong>trimmed mean</strong> is the RBA's.</li>
+            <li>Core above headline means inflation is broad-based and sticky. Headline above core usually means an energy or food shock that may fade.</li>
+            <li>On the US chart, the dashed dots show where the FOMC expects core PCE to be at each year-end.</li>
+          </ul>
+        </section>
+
+        <section class="def-card" id="unemployment">
+          <h2>Unemployment rate</h2>
+          <p class="where">US: BLS, seasonally adjusted · AU: ABS Labour Force, seasonally adjusted and trend</p>
+          <h3>What it is</h3>
+          <p>The share of the labour force (people working or actively looking for work) who are without a job.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Low unemployment means a tight labour market, which tends to push wages and services inflation up. Rising unemployment means slack, and usually lower inflation ahead.</li>
+            <li><strong>Turning points matter more than levels.</strong> The <em>Sahm rule</em> flags a likely US recession when the 3-month average unemployment rate rises 0.5 pp or more above its low of the previous 12 months.</li>
+            <li>For Australia, the <strong>trend</strong> series smooths the noisy monthly survey. Read the seasonally adjusted figure with caution month to month.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Unemployment is a lagging indicator. Firms cut hours and hiring before they cut staff.</p>
+        </section>
+
+        <section class="def-card" id="bond-yields">
+          <h2>Government bond yields</h2>
+          <p class="where">US: Treasury constant-maturity yields · AU: Commonwealth Government (AGS) benchmark yields</p>
+          <h3>What it is</h3>
+          <p>The annual return an investor earns by holding a government bond to maturity. Prices and yields move in opposite directions.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Short maturities (3M–2Y)</strong> track expected policy rates closely. A falling 2-year yield usually means markets expect cuts.</li>
+            <li><strong>Long maturities (10Y–30Y)</strong> reflect expected average short rates over the long run, plus a <em>term premium</em> for inflation and fiscal risk. They set the benchmark for mortgages and company valuations.</li>
+            <li>Sharp rises in long yields while short yields are steady often signal inflation or fiscal worries. Sharp falls often signal a flight to safety.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Australian long yields closely follow US Treasuries; global moves often dominate local news.</p>
+        </section>
+
+        <section class="def-card" id="yield-curve">
+          <h2>Yield curve slope</h2>
+          <p class="where">US: 10Y − 2Y and 10Y − 3M · AU: 10Y − 2Y (computed from RBA table F2)</p>
+          <h3>What it is</h3>
+          <p>The difference between long-term and short-term government bond yields.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Positive (normal):</strong> investors demand more to lend for longer, which is typical of a healthy expansion.</li>
+            <li><strong>Negative (inverted):</strong> markets expect policy rates to fall, usually because policy is tight and growth is expected to slow. Since 1970 every US recession was preceded by an inverted 10Y − 3M curve, though the lag has ranged from about 6 to 24 months.</li>
+            <li><strong>Re-steepening after an inversion</strong> (short yields falling fast as cuts approach) has often happened close to the start of a downturn.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>An inversion is a warning, not a timer. The 2022–24 US inversion was very long and was not followed by a recession within the usual window.</p>
+        </section>
+
+        <section class="def-card" id="vix">
+          <h2>VIX &amp; A-VIX: implied volatility</h2>
+          <p class="where">US: CBOE VIX (S&amp;P 500) · AU: S&amp;P/ASX 200 VIX</p>
+          <h3>What it is</h3>
+          <p>The market's expectation of stock-market volatility over the next 30 days, derived from option prices and expressed as an annualised percentage. It's often called the “fear gauge”.</p>
+          <div class="scale">
+            <div><strong>&lt; 15</strong>Calm, possibly complacent</div>
+            <div><strong>15–20</strong>Normal (long-run average ≈ 19–20)</div>
+            <div><strong>20–30</strong>Elevated uncertainty</div>
+            <div><strong>&gt; 30</strong>Stress; above 40 is panic (2008, 2020)</div>
+          </div>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Spikes coincide with sell-offs. Volatility tends to jump quickly and decay slowly.</li>
+            <li>Very low readings for long periods can mean investors are under-pricing risk.</li>
+            <li>A rule of thumb: VIX ÷ √12 ≈ the expected size of a one-standard-deviation monthly move in the index (VIX 20 ≈ ±5.8%).</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>The A-VIX comes from an unofficial Yahoo Finance endpoint and may sometimes show as stale. The US VIX is plotted alongside for reference; the two usually move together.</p>
+        </section>
+
+        <section class="def-card" id="credit-spreads">
+          <h2>Junk &amp; investment-grade credit spreads</h2>
+          <p class="where">US: ICE BofA US High Yield and US Corporate (IG) option-adjusted spreads</p>
+          <h3>What it is</h3>
+          <p>The extra yield investors demand to hold corporate bonds instead of Treasuries of similar maturity. <strong>High yield</strong> (“junk”, rated BB and below) is the riskiest part of the market. <strong>Investment grade</strong> is rated BBB− and above. Option-adjusted spread (OAS) corrects for bond features such as call options.</p>
+          <div class="scale">
+            <div><strong>HY &lt; 3.5 pp</strong>Tight: strong risk appetite</div>
+            <div><strong>HY 4–5 pp</strong>Around the long-run average</div>
+            <div><strong>HY 6–8 pp</strong>Stress building</div>
+            <div><strong>HY &gt; 8 pp</strong>Crisis / recession pricing</div>
+          </div>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Widening spreads mean markets expect more defaults and tighter financing. They often lead equity weakness and economic slowdowns.</li>
+            <li>HY spreads react much more than IG. Watch the <em>pace</em> of widening as well as the level.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Index licensing limits how much ICE BofA history FRED publishes, so the series may not reach back as far as the other charts.</p>
+        </section>
+
+        <section class="def-card" id="bbb-spreads">
+          <h2>Australian corporate bond spreads</h2>
+          <p class="where">AU: RBA table F3 non-financial corporate yields (BBB and A, 5Y and 10Y target tenors) minus AGS yields of matching tenor</p>
+          <h3>What it is</h3>
+          <p>Australia's regional equivalent of credit spreads. The local corporate bond market is mostly investment grade, so BBB, the lowest investment-grade rating, is the best available barometer of credit risk.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Same logic as US spreads: wider means more perceived risk and tighter financing conditions.</li>
+            <li>The gap between BBB and A spreads is a gauge of how much investors discriminate between stronger and weaker borrowers.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>These spreads are computed here (corporate yield − government yield) from monthly data. They are approximate because the corporate “target tenor” and the AGS benchmark maturity don't match exactly. Read trends rather than exact levels.</p>
+        </section>
+
+        <section class="def-card" id="balance-sheet">
+          <h2>Central bank balance sheet</h2>
+          <p class="where">US: Federal Reserve total assets (FRED WALCL, weekly) · AU: RBA total assets (table A1, weekly)</p>
+          <h3>What it is</h3>
+          <p>Everything the central bank owns: mainly government bonds, plus loans to banks and foreign reserves. When it buys bonds (<strong>quantitative easing, QE</strong>) it pays with newly created bank reserves, so the balance sheet grows. When it lets bonds mature without replacing them (<strong>quantitative tightening, QT</strong>) it shrinks.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li><strong>Expanding:</strong> the central bank is adding reserves and absorbing bond supply. This pushes long-term yields and term premia down and makes funding easy.</li>
+            <li><strong>Contracting:</strong> the private sector has to absorb more bonds and reserves drain from the system, so funding conditions tighten at the margin.</li>
+            <li>The dashboard uses the <strong>year-on-year % change</strong> of a 4-week average, because the level trends up over decades and weekly figures are noisy (the RBA's swings with government deposits).</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>A balance sheet can jump for reasons that are not easing. Emergency lending in a crisis is one example; the Fed's bank rescue facilities in March 2023 expanded its balance sheet in the middle of a hiking cycle.</p>
+        </section>
+
+        <section class="def-card" id="liquidity-quadrant">
+          <h2>Liquidity regime quadrant</h2>
+          <p class="where">US page only · x: real policy rate (fed funds − core PCE) · y: Fed balance sheet growth · one dot per month</p>
+          <h3>How "high" and "low" are defined</h3>
+          <ul>
+            <li><strong>Balance sheet ↑ / ↓:</strong> year-on-year change of total assets (4-week average) above or below <strong>0%</strong>.</li>
+            <li><strong>Interest rate high / low:</strong> the <strong>real</strong> policy rate (fed funds minus core PCE inflation) at or above a threshold. The default is <strong>1.0%</strong>, and the selector on the card switches between 0% and 2%.</li>
+            <li><strong>Why 1%:</strong> it approximates the <em>neutral</em> real rate, the level that neither stimulates nor restrains the economy. The FOMC's longer-run fed funds median (~3%) minus its 2% inflation target gives ~1%. Model estimates for the US and Australia mostly fall between 0.5% and 1.5%. Above neutral is restrictive ("high"); below is accommodative ("low").</li>
+            <li><strong>Why real rather than nominal:</strong> valuations and the real burden of debt depend on rates relative to inflation. A 4% rate with 5% inflation is still easy money.</li>
+          </ul>
+          <h3>The logic</h3>
+          <ul>
+            <li><strong>Low rates:</strong> lower discount rate (WACC) → higher valuations, and money shifts from bonds to equities. Lighter debt burden → high-growth, low-profit companies benefit most.</li>
+            <li><strong>High rates:</strong> valuations compress and the debt burden rises.</li>
+            <li><strong>Balance sheet expanding:</strong> credit is easy to get and borrowing rates fall. <strong>Contracting:</strong> credit is harder to get and borrowing rates rise.</li>
+          </ul>
+          <h3>Playbook (as configured)</h3>
+          <div class="table-scroll">
+            <table class="compare">
+              <thead><tr><th>Regime</th><th>Condition</th><th>Invested</th><th>Favour</th></tr></thead>
+              <tbody>
+                <tr><td>High liquidity</td><td>Balance sheet ↑ · real rate low</td><td>100%</td><td>D: speculative hyper-growth</td></tr>
+                <tr><td>Liquidity support, tight rates</td><td>Balance sheet ↑ · real rate high</td><td>0–50%</td><td>B or C (prefer B)</td></tr>
+                <tr><td>QT with low rates</td><td>Balance sheet ↓ · real rate low</td><td>0–50%</td><td>B or C (prefer C)</td></tr>
+                <tr><td>Low liquidity</td><td>Balance sheet ↓ · real rate high</td><td>0–20%</td><td>A: mature value</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Profiles: <strong>A</strong> 5% revenue / 5% earnings growth, 10x forward P/E, 1.0x debt/EBITDA · <strong>B</strong> 10% / 10%, 20x, 3.0x · <strong>C</strong> 20% / 10%, 25x, 5.0x · <strong>D</strong> &gt;50% revenue growth, no earnings, very high debt.</p>
+          <h3>Caveats</h3>
+          <ul>
+            <li><strong>Markets move before the data.</strong> Equities price expected policy, while this chart shows realised data with a lag of one to two months. QE has usually <em>started</em> during crashes (late 2008, March 2020), so the first weeks of "High liquidity" can be the worst time to be 100% invested.</li>
+            <li><strong>The balance sheet isn't the whole liquidity story.</strong> In the US, money held at the Treasury's account (TGA) and in the Fed's reverse repo facility also adds or drains liquidity. During 2023–24 QT continued, yet more than $2 trillion flowed out of reverse repo into markets and US equities rallied strongly. A common refinement is <em>net liquidity</em> = Fed assets − TGA − reverse repo.</li>
+            <li><strong>The profiles mix up growth and leverage.</strong> B, C and D carry more debt as growth rises, but some of the best performers in tight regimes have been high-growth companies with net cash, which none of A–D captures. Consider scoring growth and balance-sheet strength separately.</li>
+            <li><strong>Why it's shown for the US only.</strong> Since 2022 the RBA's balance sheet has shrunk mostly passively (pandemic term-funding loans repaid, bonds maturing), so it says less about local liquidity than the Fed's does about US liquidity. The ASX is dominated by banks and miners, which respond more to the economy, China and commodity prices than to liquidity. And most Australian mortgages are variable-rate, so rate changes reach households faster than in the US.</li>
+            <li><strong>Some regimes are rare.</strong> "Balance sheet ↑ with high real rates" has barely occurred, so there is little evidence behind its playbook row. Check the "Time" column on the card.</li>
+            <li><strong>Thresholds are judgement calls.</strong> When the latest dot sits near a boundary, the regime can flip on a small data revision. Try the threshold selector to see how robust the reading is.</li>
+          </ul>
+          <p>Treat the regime as a <em>tilt</em> to position size and style, not an on/off switch. Combine it with credit spreads, the yield curve and earnings trends.</p>
+        </section>
+
+        <section class="def-card" id="together">
+          <h2>Reading them together</h2>
+          <ul>
+            <li><strong>Late-cycle tightening:</strong> policy rate rising, core inflation above target, unemployment near lows, yield curve flattening or inverting, spreads still tight.</li>
+            <li><strong>Slowdown risk:</strong> unemployment starting to rise (Sahm rule), curve re-steepening as short yields fall, HY spreads widening, VIX persistently above 20.</li>
+            <li><strong>Easing with confidence:</strong> core inflation back near target, central bank cutting, long yields stable, spreads tight and VIX low.</li>
+            <li><strong>Stagflation:</strong> inflation sticky or rising while unemployment rises. This is the hardest mix for central banks and usually means long yields stay high.</li>
+            <li><strong>Divergence:</strong> compare the FOMC dots (or RBA market pricing) with the 2-year yield. A large gap means one of them is likely to be repriced.</li>
+          </ul>
+        </section>
+
+        <section class="def-card" id="caveats">
+          <h2>Caveats</h2>
+          <ul>
+            <li><strong>Revisions:</strong> economic data (CPI seasonal factors, payrolls, labour force) get revised. The dashboard always shows the latest published vintage.</li>
+            <li><strong>Release lags:</strong> monthly data arrive 2–6 weeks after the month ends. Quarterly data can be up to three months old. Market data are one business day behind.</li>
+            <li><strong>Frequencies differ:</strong> daily market series and monthly or quarterly economic series are plotted on one time axis. Each tooltip row shows the date of its observation.</li>
+            <li>This dashboard is for information and education only. It is not financial advice.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Sources: FRED (Federal Reserve Bank of St. Louis), Reserve Bank of Australia, Australian Bureau of Statistics, Yahoo Finance. For information only, not financial advice.</div>
+  </footer>
+</body>
+</html>

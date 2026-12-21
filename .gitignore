@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Generated data (rebuilt by `python -m pipeline` / the GitHub Action)
+site/data/*
+!site/data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

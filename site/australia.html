@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Australia macro dashboard</title>
+  <meta name="description" content="Australian macro indicators: RBA cash rate vs market-implied path, CPI, unemployment, AGS yields, A-VIX and corporate bond spreads.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body data-page="au" class="loading">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Macro Monitor <span>· US &amp; AU</span></a>
+      <nav class="nav" aria-label="Pages">
+        <a href="index.html">United States</a>
+        <a href="australia.html" aria-current="page">Australia</a>
+        <a href="definitions.html">Definitions</a>
+      </nav>
+      <button type="button" class="icon-btn" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Australia</h1>
+      <p class="meta" id="refreshed">Loading data…</p>
+      <span class="health" id="health"></span>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <section class="filters" id="filters" aria-label="Filters"></section>
+    <section class="tiles" id="tiles" aria-label="Latest readings"></section>
+    <section class="charts" id="charts" aria-label="Charts"></section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Data: Reserve Bank of Australia statistical tables, Australian Bureau of Statistics Data API, Yahoo Finance (A-VIX, best effort), FRED (US VIX). For information only, not financial advice.</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+  <script src="assets/dashboard.js"></script>
+</body>
+</html>
