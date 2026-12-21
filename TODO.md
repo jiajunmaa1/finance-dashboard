@@ -15,14 +15,12 @@ Things only you can do (accounts, keys, decisions). Tick them off as you go.
 - [ ] **Settings → Pages → Build and deployment → Source: GitHub Actions**
 - [ ] **Settings → Secrets and variables → Actions → New repository secret:** name `FRED_API_KEY`, value = your key
 - [ ] **Actions → "Refresh data and deploy" → Run workflow.** Open the Pages URL when it finishes.
-- [ ] After the first run, check the run log for warnings. In particular, see whether the **A-VIX** (Yahoo) fetch succeeds from GitHub's servers; it was blocked from this machine.
+- [ ] After the first run, check the run log for warnings. In particular, see whether the **A-VIX** (Yahoo or FT Markets) fetch succeeds from GitHub's servers; it was blocked from this machine.
 
 ## 3. Decisions to review
 
 - [ ] **Real-rate threshold for "high" rates** on the US liquidity regime card (default 1.0%, `pipeline/catalog.py` → `x.threshold`). Check how close the latest US reading is to the line once data loads; near the boundary the regime can flip on small revisions.
-- [ ] **Your playbook** (`PLAYBOOK` in `pipeline/catalog.py`). Review the allocations against the caveats on the Definitions page (liquidity regime section) and in the reply that came with this change.
 - [ ] **US liquidity measure.** Decide whether to add *net liquidity* (Fed assets − Treasury General Account − reverse repo; FRED series `WALCL`, `WTREGEN`, `RRPONTSYD`) as the US y-axis, or as an alternative selectable in the card.
-- [ ] **Optional backtest.** Decide whether you want historical index returns by regime (e.g. Nasdaq Composite from FRED `NASDAQCOM` for the US) to test whether the playbook actually worked.
 
 ## 4. Ongoing (occasional)
 

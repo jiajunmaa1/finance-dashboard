@@ -47,7 +47,17 @@ def fetch_raw(spec: dict) -> Series:
     if src == "abs":
         return abs_src.fetch(spec["flow"], spec["id"], start=START_DATE[:7])
     if src == "yahoo":
-        return yahoo.fetch(spec["id"], start=START_DATE)
+        try:
+            values = yahoo.fetch(spec["id"], start=START_DATE)
+            if values:
+                return values
+        except FetchError:
+            if spec["id"] != "^AXVI":
+                raise
+        if spec["id"] == "^AXVI":
+            from .sources import ft
+            return ft.fetch()
+        raise FetchError("Yahoo returned no closes")
     raise ValueError(f"unknown source {src}")
 
 
@@ -178,6 +188,10 @@ def run(out_dir: Path, *, seed_url: str | None = None, strict: bool = False) -> 
                 data = fetch_raw(spec)
                 stale_inputs = []
             data = post_process(spec, data)
+            if key == "au_avix" and prev and prev.get("data") and data:
+                if data[-1][0] < prev["data"][-1][0]:
+                    raise FetchError("A-VIX source is behind the stored history")
+                data = sorted({**dict(prev["data"]), **dict(data)}.items())
             validate(spec, data, prev.get("data") if prev else None)
             status = "stale" if stale_inputs else "ok"
             results[key] = {"data": [list(p) for p in data], "status": status,

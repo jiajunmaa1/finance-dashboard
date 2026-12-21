@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline import build, transforms
-from pipeline.http import redact
+from pipeline.http import FetchError, redact
 from pipeline.sources import abs as abs_src
-from pipeline.sources import fred, rba, yahoo
+from pipeline.sources import fred, ft, rba, yahoo
 
 RBA_SAMPLE = """\ufeffF1 INTEREST RATES
 Title,Cash Rate Target,3-month BABs/NCDs
@@ -28,6 +28,18 @@ ABS_SAMPLE = """DATAFLOW,MEASURE,INDEX,TSEST,REGION,FREQ,TIME_PERIOD,OBS_VALUE
 ABS:CPI(2.0.0),3,10001,10,50,M,2026-09,4.3
 ABS:CPI(2.0.0),3,10001,10,50,M,2026-10,4.9
 """
+
+
+class Avix(unittest.TestCase):
+    def test_ft_close_and_mobile_date(self):
+        row = ('<tr><td><span>Monday, December 21, 2026</span><span>Mon, Dec 21</span></td>'
+               '<td>11.07</td><td>11.18</td><td>10.65</td><td>10.69</td><td>0</td></tr>')
+        self.assertEqual(ft.parse(row), [("2026-12-21", 10.69)])
+
+    def test_rate_limit(self):
+        with mock.patch.object(yahoo, "fetch", side_effect=FetchError("429")), mock.patch.object(
+                ft, "fetch", return_value=[("2026-12-21", 10.69)]):
+            self.assertEqual(build.fetch_raw(build.SERIES["au_avix"]), [("2026-12-21", 10.69)])
 
 
 class SourceParsers(unittest.TestCase):

@@ -17,7 +17,7 @@ BS_GROWTH = (-90.0, 500.0)  # balance sheet YoY %; RBA's grew >200% in 2020-21
 _FRED = {"name": "FRED, Federal Reserve Bank of St. Louis", "url": "https://fred.stlouisfed.org/series/{id}"}
 _RBA = {"name": "RBA table {table}", "url": "https://www.rba.gov.au/statistics/tables/"}
 _ABS = {"name": "ABS Data API", "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia"}
-_YAHOO = {"name": "Yahoo Finance (unofficial, best effort)", "url": "https://finance.yahoo.com/quote/%5EAXVI/"}
+_YAHOO = {"name": "Yahoo Finance / FT Markets", "url": "https://markets.ft.com/data/indices/tearsheet/historical?s=XVI:ASX"}
 
 
 def fred(series_id, label, freq, bounds, units="lin", unit="%", post=None, publish=True, scale=None):
@@ -113,19 +113,18 @@ SERIES: dict[str, dict] = {
 }
 
 # --------------------------------------------------------------------------- liquidity playbook
-# Your quadrant framework. Edit freely: the dashboard renders whatever is here.
 # Quadrant = (balance sheet expanding/contracting) x (real policy rate high/low vs threshold).
 # `slot` picks the colour (1..4) used for that regime in the quadrant chart and timeline.
 PLAYBOOK = {
     "quadrants": {
         "expanding_low": {"name": "High liquidity", "short": "High liq.", "when": "Balance sheet ↑ · real rate low",
-                          "allocation": "100%", "favour": "D", "slot": 3},
+                          "slot": 3},
         "expanding_high": {"name": "Liquidity support, tight rates", "short": "Support", "when": "Balance sheet ↑ · real rate high",
-                           "allocation": "0–50%", "favour": "B or C (prefer B)", "slot": 1},
+                           "slot": 1},
         "contracting_low": {"name": "QT with low rates", "short": "QT", "when": "Balance sheet ↓ · real rate low",
-                            "allocation": "0–50%", "favour": "B or C (prefer C)", "slot": 4},
+                            "slot": 4},
         "contracting_high": {"name": "Low liquidity", "short": "Low liq.", "when": "Balance sheet ↓ · real rate high",
-                             "allocation": "0–20%", "favour": "A", "slot": 2},
+                             "slot": 2},
     },
     "thresholds": [0.0, 0.5, 1.0, 1.5, 2.0],  # choices offered in the UI for "high" real rate
 }
@@ -150,7 +149,7 @@ PAGES: dict[str, dict] = {
         "charts": [
             {"id": "us-regime", "type": "quadrant", "group": "liquidity", "def": "liquidity-quadrant",
              "title": "Liquidity regime",
-             "subtitle": "Fed balance sheet growth vs real policy rate. Each dot is a month; the ringed dot is the latest.",
+             "subtitle": "Fed balance sheet growth vs real policy rate. Each dot is a month. Select a month on the timeline to move the ring.",
              "x": {"key": "us_real_rate", "label": "Real policy rate (fed funds − core PCE), %", "threshold": 1.0},
              "y": {"key": "us_bs_yoy", "label": "Fed balance sheet, YoY %", "threshold": 0.0}},
             {"id": "us-balance-sheet", "group": "liquidity", "def": "balance-sheet",

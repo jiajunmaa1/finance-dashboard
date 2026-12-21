@@ -212,7 +212,10 @@
         for (let i = data.length - 1; i >= 0; i--) if (ts(data[i][0]) <= target) { cmp = data[i]; break; }
         cmpLabel = tile.compare === "1y" ? "vs 1Y ago" : "vs 1M ago";
       }
-      const delta = cmp ? el("div", { class: "tile-delta" }, el("strong", { text: fmtDelta(lastV - cmp[1], s.unit) }), " " + cmpLabel) : el("div", { class: "tile-delta", text: " " });
+      const lowerIsBetter = ["unemployment", "vix", "credit-spreads", "bbb-spreads", "cpi", "core-inflation"].includes(tile.def);
+      const change = cmp ? (lastV - cmp[1]) * (lowerIsBetter ? -1 : 1) : 0;
+      const trend = change > 0 ? "positive" : change < 0 ? "negative" : "";
+      const delta = cmp ? el("div", { class: "tile-delta" }, el("strong", { class: trend, text: fmtDelta(lastV - cmp[1], s.unit) }), " " + cmpLabel) : el("div", { class: "tile-delta", text: " " });
       const badges = statusBadges([tile.key]);
       root.append(el("div", { class: "tile" }, head,
         el("div", { class: "tile-value", text: fmtVal(lastV, s.unit) }),
@@ -258,6 +261,15 @@
       const sourceLinks = el("span", { class: "sources" }, "Source: ",
         ...Array.from(sources.entries()).flatMap(([name, url], i) => [i ? " · " : "", url ? el("a", { href: url, target: "_blank", rel: "noopener", text: name }) : name]));
 
+      const guides = [
+        ...(chart.refLines || []).map(r => r.label === "Inversion" ? "Inversion at 0" : r.label),
+        ...(chart.refAreas || []).map(r => r.label),
+        ...(chart.refSeries || []).filter(r => hasData(S(r.key))).map(r => {
+          const sp = S(r.key);
+          return r.label + " " + fmtVal(sp.data.at(-1)[1], sp.unit);
+        }),
+      ];
+      const projections = chart.series.filter(r => r.style === "projection").map(r => S(r.key)).filter(hasData);
       const card = el("article", { class: "card", id: "card-" + chart.id, "aria-labelledby": "title-" + chart.id },
         el("div", { class: "card-head" },
           el("div", {},
@@ -265,6 +277,12 @@
             el("p", { class: "card-sub", text: chart.subtitle })),
           el("a", { class: "info", href: "definitions.html#" + chart.def, "aria-label": "How to read " + chart.title, title: "How to read this chart", text: "?" })),
         chartDiv,
+        guides.length ? el("div", { class: "chart-key" }, ...guides.map(label =>
+          el("span", { class: chart.refAreas ? "area-key" : "line-key", text: label }))) : null,
+        ...projections.map(sp => el("div", { class: "chart-key" },
+          el("strong", { text: sp.label }),
+          ...sp.data.map(([d, v]) => el("span", { text: d.slice(0, 4) + " · " + fmtVal(v, sp.unit) })))),
+
         notes.length ? el("p", { class: "notes", text: notes.join(" · ") }) : null,
         tableWrap,
         el("div", { class: "card-foot" },
@@ -318,9 +336,9 @@
       series.push({
         type: "line", name: spec.label, data, z: proj ? 4 : 3,
         step: s.style === "step" ? "end" : false,
-        showSymbol: proj, symbol: proj ? "circle" : "none", symbolSize: 9,
+        showSymbol: proj, showAllSymbol: proj, symbol: proj ? "circle" : "none", symbolSize: 9,
         itemStyle: { color, borderColor: C.surface, borderWidth: 2 },
-        lineStyle: { width: 2, color, type: proj ? [5, 4] : "solid" },
+        lineStyle: { width: 2, color, type: proj ? "dashed" : "solid" },
         sampling: !proj && s.style !== "step" && data.length > 1200 ? "lttb" : undefined,
         emphasis: { disabled: true },
       });
@@ -349,12 +367,12 @@
     series[firstLine].markLine = {
       silent: true, symbol: "none", animation: false,
       lineStyle: { color: C.text2, type: [4, 4], width: 1, opacity: 0.8 },
-      label: { formatter: (p) => p.name, position: "insideEndTop", color: C.text2, fontSize: 11 },
+      label: { show: false },
       data: lines,
     };
     series[firstLine].markArea = {
       silent: true, animation: false,
-      label: { color: C.text2, fontSize: 11, position: "insideTopLeft" },
+      label: { show: false },
       data: areas,
     };
     // invisible series that stretches the y-axis to include thresholds while keeping nice ticks
@@ -551,6 +569,9 @@
         el("span", { class: "card-actions" }, tableBtn, csvBtn)));
   }
 
+  let selectedMonth = null;
+  const monthLabel = m => m.slice(5) + "-" + m.slice(0, 4);
+
   function renderQuadrant(chart, win) {
     const all = quadrantPoints(chart);
     const div = document.getElementById("chart-" + chart.id);
@@ -559,17 +580,26 @@
     let pts = all.filter((p) => p.t >= win[0] - 31 * DAY && p.t <= win[1]);
     if (!pts.length) pts = all.slice(-1);
     pts.forEach((p) => { p.q = regimeOf(p, chart, thr); });
-    ensureInstance(chart.id, div).setOption(quadrantOption(chart, pts, thr, div.clientWidth < 560), { notMerge: true });
-    ensureInstance(chart.id + "-strip", document.getElementById("strip-" + chart.id)).setOption(stripOption(pts), { notMerge: true });
-    renderPlaybook(chart, pts);
+    const point = pts.find(p => p.m === selectedMonth) || pts.at(-1);
+    if (point === pts.at(-1)) selectedMonth = null;
+    ensureInstance(chart.id, div).setOption(quadrantOption(chart, pts, thr, div.clientWidth < 560, point), { notMerge: true });
+    const strip = ensureInstance(chart.id + "-strip", document.getElementById("strip-" + chart.id));
+    strip.setOption(stripOption(pts, point), { notMerge: true });
+    strip.off("click");
+    strip.on("click", event => {
+      if (!event.data?.p) return;
+      selectedMonth = event.data.p.m;
+      renderQuadrant(chart, win);
+    });
+    renderPlaybook(chart, pts, point);
   }
 
-  function quadrantOption(chart, pts, thr, compact) {
+  function quadrantOption(chart, pts, thr, compact, last) {
     const C = colors(), Q = bundle.playbook.quadrants, yT = chart.y.threshold;
     const col = (k) => C.series[Q[k].slot - 1];
     const [x0, x1, xs] = niceRange(pts.map((p) => p.x).concat(thr));
     const [y0, y1, ys] = niceRange(pts.map((p) => p.y).concat(yT));
-    const n = pts.length, last = pts[n - 1];
+    const n = pts.length;
     const byQ = Object.fromEntries(Q_ORDER.map((k) => [k, []]));
     pts.forEach((p, i) => byQ[p.q].push({ value: [p.x, p.y], p, itemStyle: { opacity: n > 1 ? 0.2 + 0.8 * i / (n - 1) : 1 } }));
     const area = (k, a, b, pos) => [
@@ -622,16 +652,16 @@
           emphasis: { scale: 1.6 },
         })),
         {
-          type: "scatter", name: "Latest", z: 5, symbolSize: 16,
+          type: "scatter", name: "Selected month", z: 5, symbolSize: 16,
           data: [{ value: [last.x, last.y], p: last }],
           itemStyle: { color: col(last.q), borderColor: C.text, borderWidth: 2 },
-          label: { show: true, formatter: "Now · " + fmtMonth(last.m), position: "top", distance: 8, color: C.text, fontSize: 12, fontWeight: 600 },
+          label: { show: true, formatter: monthLabel(last.m), position: "top", distance: 8, color: C.text, fontSize: 12, fontWeight: 600 },
         },
       ],
     };
   }
 
-  function stripOption(pts) {
+  function stripOption(pts, point) {
     const C = colors(), Q = bundle.playbook.quadrants;
     const data = pts.map((p) => {
       const [y, m] = p.m.split("-").map(Number);
@@ -656,38 +686,35 @@
           const h = api.size([0, 1])[1] * 0.8;
           const p = data[params.dataIndex].p;
           return { type: "rect", shape: { x: s[0], y: s[1] - h / 2, width: Math.max(1, e[0] - s[0]), height: h },
-                   style: { fill: C.series[Q[p.q].slot - 1] } };
+                   style: { fill: C.series[Q[p.q].slot - 1], stroke: p === point ? C.text : null, lineWidth: 2 } };
         },
       }],
     };
   }
 
-  function renderPlaybook(chart, pts) {
-    const C = colors(), PB = bundle.playbook, Q = PB.quadrants, last = pts.at(-1);
-    const col = (k) => C.series[Q[k].slot - 1];
+  function renderPlaybook(chart, pts, point) {
+    const C = colors(), Q = bundle.playbook.quadrants;
     const counts = {};
-    pts.forEach((p) => { counts[p.q] = (counts[p.q] || 0) + 1; });
-    document.getElementById("regime-now-" + chart.id).replaceChildren(
-      el("span", { class: "regime-label", text: "Now · " + fmtMonth(last.m) }),
-      el("span", { class: "regime-name" }, swatch(col(last.q)), Q[last.q].name),
-      el("span", { class: "regime-detail", text: "real rate " + fmtVal(last.x, "%") + " · balance sheet " + signed(last.y) +
-        "% YoY → invest " + Q[last.q].allocation + ", favour " + Q[last.q].favour }));
-    const regimes = el("table", {},
-      el("caption", { class: "visually-hidden", text: "Investment playbook by regime" }),
-      el("thead", {}, el("tr", {}, ...["Regime", "Invest", "Favour", "Time*"].map((h) => el("th", { scope: "col", text: h })))),
-      el("tbody", {}, ...Q_ORDER.map((k) => el("tr", { class: k === last.q ? "is-now" : null },
-        el("td", {}, el("span", { class: "regime-name" }, swatch(col(k)), Q[k].name),
-          k === last.q ? el("span", { class: "badge ok now", text: "Now" }) : null,
-          el("div", { class: "fine", text: Q[k].when })),
-        el("td", { text: Q[k].allocation }),
-        el("td", { text: Q[k].favour }),
-        el("td", { text: Math.round(100 * (counts[k] || 0) / pts.length) + "%" })))));
+    pts.forEach(p => { counts[p.q] = (counts[p.q] || 0) + 1; });
+    const picker = el("select", { "aria-label": "Regime month", onchange: event => {
+      selectedMonth = event.target.value;
+      renderQuadrant(chart, globalWindow());
+      document.getElementById("regime-now-" + chart.id).querySelector("select").focus();
+    } }, ...pts.slice().reverse().map(p => el("option", {
+      value: p.m, selected: p === point, text: monthLabel(p.m) + (p === pts.at(-1) ? " · Latest" : "")
+    })));
+    document.getElementById("regime-now-" + chart.id).replaceChildren(picker,
+      el("span", { class: "regime-name" }, swatch(C.series[Q[point.q].slot - 1]), Q[point.q].name));
     document.getElementById("playbook-" + chart.id).replaceChildren(
-      el("h3", { text: "Playbook" }), regimes,
-      el("p", { class: "fine", text: "*Share of months in each regime over the selected date range." }),
-      el("p", { class: "fine" }, "Your framework, editable in ", el("code", { text: "pipeline/catalog.py" }),
-        " (PLAYBOOK). Illustrative only, not financial advice. ",
-        el("a", { href: "definitions.html#liquidity-quadrant", text: "Caveats" })));
+      el("table", {},
+        el("thead", {}, el("tr", {}, ...["Regime", "Share of months"].map(h => el("th", { scope: "col", text: h })))),
+        el("tbody", {}, ...Q_ORDER.map(k => el("tr", { class: k === point.q ? "is-now" : null },
+          el("td", {}, swatch(C.series[Q[k].slot - 1]), " ", Q[k].name, el("div", { class: "fine", text: Q[k].when })),
+          el("td", { text: Math.round(100 * (counts[k] || 0) / pts.length) + "%" }))))),
+      el("div", { class: "chart-key", "aria-live": "polite" },
+        el("strong", { text: monthLabel(point.m) }),
+        el("span", { text: "Real policy rate " + point.x.toFixed(2) + "%" }),
+        el("span", { text: "Fed balance sheet YoY " + point.y.toFixed(2) + "%" })));
   }
 
   // ------------------------------------------------------------------ table + CSV

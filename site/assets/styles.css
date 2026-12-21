@@ -21,6 +21,7 @@
   --critical: #dc3c3d;
   --warning-ink: #7a5200;
   --critical-ink: #a11f20;
+  --positive-ink: #087448;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   --radius: 10px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -46,6 +47,7 @@
     --recession: rgba(156, 156, 156, 0.12);
     --warning-ink: #fbb315;
     --critical-ink: #f07a7b;
+  --positive-ink: #52d69b;
     --shadow: none;
   }
 }
@@ -69,6 +71,7 @@
   --recession: rgba(156, 156, 156, 0.12);
   --warning-ink: #fbb315;
   --critical-ink: #f07a7b;
+  --positive-ink: #52d69b;
   --shadow: none;
 }
 
@@ -299,3 +302,23 @@ table.data thead th { position: sticky; top: 0; background: var(--surface-2); co
 .compare th, .compare td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .compare th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .table-scroll { overflow-x: auto; }
+
+.tile-delta strong.positive { color: var(--positive-ink); }
+.tile-delta strong.negative { color: var(--critical-ink); }
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-key .line-key, .chart-key .area-key {
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.line-key::before, .area-key::before { content: ""; width: 18px; }
+.line-key::before { border-top: 1px dashed currentColor; }
+.area-key::before { height: 10px; background: var(--ref-area); border: 1px solid var(--border); }

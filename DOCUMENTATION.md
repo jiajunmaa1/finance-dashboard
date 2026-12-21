@@ -39,7 +39,7 @@ Exit codes: `0` success (including partial failures, unless `--strict`), `1` str
    - `fred.fetch(id, units=…)` calls the FRED `series/observations` endpoint. `units="pc1"` asks FRED to compute year-on-year % change (used for CPI and PCE).
    - `rba.fetch(table, series_id)` downloads `rba.gov.au/statistics/tables/csv/<table>-data.csv` once per table. It locates the `Series ID` header row and parses dates in any of the RBA's formats (`04-Jan-2011`, `31/01/2011`, `28-Feb-11`).
    - `abs_src.fetch(flow, key)` calls the SDMX REST endpoint with `Accept: text/csv`. Periods are mapped to period-end dates to match the RBA convention.
-   - `yahoo.fetch(symbol)` tries the chart endpoint on two hosts, then a cookie+crumb handshake.
+   - `yahoo.fetch(symbol)` tries the chart endpoint on two hosts, then a cookie+crumb handshake. FT Markets supplies A-VIX closes if Yahoo fails.
 4. **Post-process.** FRED annual projections (dated `YYYY-01-01`) move to `YYYY-12-31`. History is trimmed to `START_DATE` (2000-01-01) and values are rounded to 4 decimals.
 5. **Validate:** non-empty, within `bounds`, and no >50% shrink vs the previous run.
 6. **Fallback on any exception.** The previous data is kept with `status: "stale"` and `error`; with no previous data the status is `"error"`.
@@ -90,9 +90,8 @@ Exit codes: `0` success (including partial failures, unless `--strict`), `1` str
 A chart with `"type": "quadrant"` takes an `x` series (real policy rate) and a `y` series (balance sheet YoY %), each with a `threshold`.
 
 - **Points.** The front end joins the two series on calendar month (last reading in each month) and classifies each month as `expanding|contracting` × `high|low`.
-- **Display.** It draws the scatter path (older months fade), a regime timeline, and the playbook table: allocation, favoured profile, and the share of months spent in each regime over the selected range. The current regime is highlighted.
+- **Display.** Select a month on the timeline or in the dropdown to update the ring, real rate and balance sheet growth. Shares use the whole visible range.
 - **Threshold selector.** It overrides the `x` threshold per viewer (stored in the browser) using the choices in `PLAYBOOK["thresholds"]`.
-- **Editing the playbook.** Regime names, allocations, favoured profiles and colours all live in `PLAYBOOK` in `pipeline/catalog.py`. Edit them there and re-run the pipeline.
 
 ## 4. Adding or changing an indicator
 
@@ -118,7 +117,7 @@ Keep charts to four or fewer series. The four colour slots are a colour-blind-sa
 |---|---|
 | Page says "Couldn't load data/…json" | Run `python -m pipeline`, and serve via `python3 -m http.server -d site 8000` rather than opening the file directly |
 | US page: "needs a FRED API key" | Add `FRED_API_KEY` to `.env` (local) or repository secrets (hosted) |
-| A-VIX "Unavailable"/"Stale" | Yahoo rate-limiting. It recovers on a later run; nothing to do |
+| A-VIX "Unavailable"/"Stale" | Check both Yahoo and FT Markets (XVI:ASX) in the refresh log |
 | "⏱ Source lagging" | Check the source's release calendar. If the series was discontinued, swap the ID in `catalog.py` (this happened with RBA OIS in 2022) |
 | Validation error "outside [lo, hi]" | Either a genuine extreme (widen `bounds`) or a unit change at the source (fix the mapping) |
 | Check health without the UI | Open `site/data/status.json` or the GitHub Actions run annotations |
