@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global macro dashboard</title>
+  <meta name="description" content="Global indicators that aren't tied to one country: Brent and WTI crude, oil volatility, natural gas, copper, the RBA commodity price index, the broad US dollar and global policy uncertainty.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body data-page="gl" class="loading">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Macro Monitor <span>· US, AU &amp; Global</span></a>
+      <nav class="nav" aria-label="Pages">
+        <a href="index.html">United States</a>
+        <a href="australia.html">Australia</a>
+        <a href="global.html" aria-current="page">Global</a>
+        <a href="definitions.html">Definitions</a>
+      </nav>
+      <button type="button" class="icon-btn" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Global</h1>
+      <p class="meta" id="refreshed">Loading data…</p>
+      <span class="health" id="health"></span>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <section class="filters" id="filters" aria-label="Filters"></section>
+    <section class="tiles" id="tiles" aria-label="Latest readings"></section>
+    <section class="charts" id="charts" aria-label="Charts"></section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">Data: FRED (EIA energy prices, CBOE OVX, IMF copper, Federal Reserve dollar index, Baker–Bloom–Davis policy uncertainty), Reserve Bank of Australia table I2 (commodity prices).</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+  <script src="assets/dashboard.js"></script>
+</body>
+</html>

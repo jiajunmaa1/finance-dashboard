@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indicator definitions</title>
-  <meta name="description" content="How to interpret the macro indicators on this dashboard: policy rates, projections, inflation, unemployment, yields, the yield curve, volatility and credit spreads.">
+  <meta name="description" content="How to interpret the macro indicators on this dashboard: policy rates, projections, inflation, unemployment, yields, the yield curve, volatility, credit spreads, oil, commodities, the US dollar and policy uncertainty.">
   <link rel="stylesheet" href="assets/styles.css">
   <script src="assets/theme.js"></script>
 </head>
 <body data-page="definitions">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="index.html">Macro Monitor <span>· US &amp; AU</span></a>
+      <a class="brand" href="index.html">Macro Monitor <span>· US, AU &amp; Global</span></a>
       <nav class="nav" aria-label="Pages">
         <a href="index.html">United States</a>
         <a href="australia.html">Australia</a>
+        <a href="global.html">Global</a>
         <a href="definitions.html" aria-current="page">Definitions</a>
       </nav>
       <button type="button" class="icon-btn" id="theme-toggle">Theme</button>
@@ -43,6 +44,13 @@
           <li><a href="#bbb-spreads">AU corporate spreads</a></li>
           <li><a href="#balance-sheet">Central bank balance sheet</a></li>
           <li><a href="#liquidity-quadrant">Liquidity regime quadrant</a></li>
+          <li><a href="#oil">Crude oil</a></li>
+          <li><a href="#oil-volatility">Oil volatility (OVX)</a></li>
+          <li><a href="#natural-gas">Natural gas</a></li>
+          <li><a href="#copper">Copper</a></li>
+          <li><a href="#commodity-index">Commodity prices</a></li>
+          <li><a href="#us-dollar">US dollar</a></li>
+          <li><a href="#policy-uncertainty">Policy uncertainty</a></li>
           <li><a href="#together">Reading them together</a></li>
         </ol>
       </nav>
@@ -304,6 +312,114 @@
           </div>
         </section>
 
+        <section class="def-card" id="oil">
+          <h2>Crude oil: Brent &amp; WTI</h2>
+          <p class="where">Global page · EIA spot prices via FRED (DCOILBRENTEU, DCOILWTICO), US$ per barrel, daily, about a week behind</p>
+          <h3>What it is</h3>
+          <p><strong>Brent</strong> (North Sea) is the international benchmark used to price most of the world's oil, including crude bought in Asia and Australia. <strong>WTI</strong> (West Texas Intermediate, delivered at Cushing, Oklahoma) is the US benchmark. The Brent − WTI chart shows the gap between them.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Oil feeds straight into headline inflation through fuel and transport costs. A sustained 10% rise in oil typically adds a few tenths of a percentage point to headline CPI within months.</li>
+            <li><strong>Supply-driven spikes</strong> (war, OPEC+ cuts) act like a tax on consumers: inflation up, growth down. <strong>Demand-driven rises</strong> usually come with a strong global economy and are less worrying.</li>
+            <li>A sharp fall can signal collapsing demand (2008, 2020) or a supply glut.</li>
+            <li><strong>Brent − WTI</strong> is normally a few dollars positive. It widens when US output is abundant or pipelines and export routes are constrained.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>WTI briefly went negative in April 2020 because storage at Cushing was full, which was a quirk of the delivery point rather than of oil's value. Spot prices also differ from the futures prices quoted in the news.</p>
+        </section>
+
+        <section class="def-card" id="oil-volatility">
+          <h2>Oil volatility (OVX)</h2>
+          <p class="where">Global page · CBOE Crude Oil ETF Volatility Index via FRED (OVXCLS), daily</p>
+          <h3>What it is</h3>
+          <p>The VIX equivalent for crude oil: expected volatility over the next 30 days, derived from options on the United States Oil Fund (USO) and expressed as an annualised percentage.</p>
+          <div class="scale">
+            <div><strong>&lt; 30</strong>Calm oil market</div>
+            <div><strong>30–50</strong>Normal to elevated</div>
+            <div><strong>&gt; 50</strong>Stress: supply shock or demand collapse</div>
+          </div>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Oil is structurally more volatile than equities, so OVX usually sits well above the VIX.</li>
+            <li>A spike in OVX while the VIX stays calm points to an oil-specific shock such as a supply disruption. Both spiking together means a broad risk-off move.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>OVX is based on an exchange-traded fund that holds front-month futures, not on oil itself, so it can be distorted when futures markets are dislocated (it hit 325 in April 2020).</p>
+        </section>
+
+        <section class="def-card" id="natural-gas">
+          <h2>Natural gas (Henry Hub)</h2>
+          <p class="where">Global page · EIA spot price via FRED (DHHNGSP), US$ per million BTU, daily</p>
+          <h3>What it is</h3>
+          <p>The spot price of natural gas at the Henry Hub in Louisiana, the US benchmark and the delivery point for NYMEX gas futures.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Gas drives electricity and heating costs and is an input to fertiliser and chemicals.</li>
+            <li>Prices are very seasonal and weather-driven: winter cold snaps cause sharp short spikes.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Gas is a regional market, because it is expensive to ship. Henry Hub can stay low while European (TTF) and Asian LNG (JKM) prices soar, as in 2022. Those benchmarks matter more for Australian LNG exporters and east-coast gas prices, but have no free API.</p>
+        </section>
+
+        <section class="def-card" id="copper">
+          <h2>Copper</h2>
+          <p class="where">Global page · IMF Primary Commodity Prices via FRED (PCOPPUSDM), US$ per tonne, monthly average</p>
+          <h3>What it is</h3>
+          <p>The benchmark price of copper, used in construction, power grids, electronics and electric vehicles. It is often called “Dr Copper” because its price tends to track the global industrial cycle.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Rising copper usually means strong manufacturing and construction demand, especially from China, which uses around half the world's copper.</li>
+            <li>A falling copper price while equities rise can be an early warning that the growth story is weaker than markets assume.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Structural demand from electrification and mine supply disruptions can lift copper independently of the cycle, so it is a weaker growth signal than it used to be.</p>
+        </section>
+
+        <section class="def-card" id="commodity-index">
+          <h2>Commodity prices (RBA index)</h2>
+          <p class="where">Global page · RBA table I2, index of commodity prices in US$ terms (2024/25 = 100), monthly</p>
+          <h3>What it is</h3>
+          <p>The RBA's index of the prices of Australia's main commodity exports, weighted by their share of export values. <strong>Bulk</strong> commodities (iron ore, coking and thermal coal, LNG) dominate the weighting; <strong>base metals</strong> and <strong>rural</strong> goods (wheat, beef, wool and others) make up the rest. The US$ version is shown so it can be compared with other global prices.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Rising commodity prices lift Australia's <em>terms of trade</em>, national income, company profits (miners are a large share of the ASX 200) and government tax revenue.</li>
+            <li>The Australian dollar tends to move with this index: it is often treated as a commodity currency.</li>
+            <li>The headline tile shows the <strong>year-on-year</strong> change of the all-commodities index.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>The most recent month is preliminary and based on partial data, so it may be revised. Iron ore alone carries a large weight, so Chinese steel demand can swing the whole index.</p>
+        </section>
+
+        <section class="def-card" id="us-dollar">
+          <h2>Broad US dollar index</h2>
+          <p class="where">Global page · Federal Reserve Nominal Broad Dollar Index via FRED (DTWEXBGS), Jan 2006 = 100, daily</p>
+          <h3>What it is</h3>
+          <p>The value of the US dollar against a trade-weighted basket of 26 currencies, including the euro, Chinese yuan, Mexican peso, Canadian dollar and yen. It is broader than the well-known DXY, which is mostly the euro.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>A <strong>rising dollar</strong> tightens financial conditions worldwide: dollar debt becomes harder to service, commodities priced in dollars cost more in local currencies, and capital tends to leave emerging markets.</li>
+            <li>The dollar usually strengthens in a global sell-off (a safe-haven move) and when US rates rise relative to other countries.</li>
+            <li>A <strong>falling dollar</strong> eases global conditions and is usually good for commodities and the Australian dollar.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>This is a nominal index. Over long periods inflation differences between countries matter, and the Fed's separate real index adjusts for them.</p>
+        </section>
+
+        <section class="def-card" id="policy-uncertainty">
+          <h2>Global economic policy uncertainty</h2>
+          <p class="where">Global page · Baker, Bloom &amp; Davis Global EPU index via FRED (GEPUCURRENT), monthly</p>
+          <h3>What it is</h3>
+          <p>A news-based index: for each of 20 economies, researchers count how often newspapers use words about the economy, policy and uncertainty together, then combine the country indices weighted by GDP.</p>
+          <h3>How to read it</h3>
+          <ul>
+            <li>Readings around 100 were typical before 2016. The index has trended up since, with spikes around the 2016 Brexit vote, the 2018–19 and 2025 trade wars, and the 2020 pandemic.</li>
+            <li>High uncertainty tends to delay business investment and hiring, and often comes with a stronger US dollar and higher volatility.</li>
+            <li>It complements the VIX: EPU measures uncertainty about <em>policy</em>, while the VIX measures expected <em>market</em> moves.</li>
+          </ul>
+          <h3>Watch out for</h3>
+          <p>Because it counts news coverage, it can rise on heavily reported events that end up having little economic impact. Read big moves, not small ones.</p>
+        </section>
+
         <section class="def-card" id="together">
           <h2>Reading them together</h2>
           <ul>
@@ -311,6 +427,8 @@
             <li><strong>Slowdown risk:</strong> unemployment starting to rise (Sahm rule), curve re-steepening as short yields fall, HY spreads widening, VIX persistently above 20.</li>
             <li><strong>Easing with confidence:</strong> core inflation back near target, central bank cutting, long yields stable, spreads tight and VIX low.</li>
             <li><strong>Stagflation:</strong> inflation sticky or rising while unemployment rises. This is the hardest mix for central banks and usually means long yields stay high.</li>
+            <li><strong>Global squeeze:</strong> a rising US dollar together with falling copper and commodity prices and rising policy uncertainty. Tightening global conditions usually hit commodity exporters like Australia hardest.</li>
+            <li><strong>Oil shock:</strong> Brent and OVX jumping together while the VIX is calm. Expect headline inflation to rise before core, and central banks to wait and see whether it spills over.</li>
             <li><strong>Divergence:</strong> compare the FOMC dots (or RBA market pricing) with the 2-year yield. A large gap means one of them is likely to be repriced.</li>
           </ul>
         </section>

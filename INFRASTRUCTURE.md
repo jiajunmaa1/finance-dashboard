@@ -15,7 +15,7 @@ The project is a **static site plus a scheduled batch job**. There are no server
                                                                ▼
                                              GitHub Pages (free static hosting, HTTPS, gzip)
                                                                │
-                                     browser: index.html / australia.html / definitions.html
+                                     browser: index / australia / global / definitions .html
                                      dashboard.js fetches data/<page>.json → ECharts (CDN)
 ```
 

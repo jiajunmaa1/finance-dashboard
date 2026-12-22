@@ -90,6 +90,20 @@ SERIES: dict[str, dict] = {
     "au_bs": rba("a1", "ARBAATAW", "RBA total assets", "Weekly", (10, 2000), unit="$bn", scale=1e-3),  # $m -> $bn
     "au_avix": {"source": "yahoo", "id": "^AXVI", "label": "S&P/ASX 200 VIX", "frequency": "Daily",
                 "bounds": VOL, "unit": "index", "publish": True},
+    # ----------------------------------------------------------------- Global (not country-specific)
+    # EIA spot prices reach FRED about a week late, hence "Daily (lagged)" (wider overdue allowance).
+    "gl_brent": fred("DCOILBRENTEU", "Brent crude", "Daily (lagged)", (5, 300), unit="usd"),
+    "gl_wti": fred("DCOILWTICO", "WTI crude", "Daily (lagged)", (-50, 300), unit="usd"),  # went negative Apr 2020
+    "gl_henry_hub": fred("DHHNGSP", "Henry Hub natural gas", "Daily (lagged)", (0, 60), unit="usd"),
+    "gl_ovx": fred("OVXCLS", "CBOE crude oil volatility (OVX)", "Daily", (3, 400), unit="index"),  # 325 in Apr 2020
+    "gl_copper": fred("PCOPPUSDM", "Copper (IMF benchmark)", "Monthly", (500, 50000), unit="usd"),
+    "gl_usd": fred("DTWEXBGS", "Broad US dollar index", "Daily", (50, 250), unit="index"),
+    "gl_epu": fred("GEPUCURRENT", "Global economic policy uncertainty", "Monthly", (0, 2000), unit="index"),
+    # RBA index of commodity prices, US$ terms (2024/25 = 100). Weighted by Australia's export mix.
+    "gl_cp_all": rba("i2", "GRCPAIUSD", "All commodities", "Monthly", (1, 1000), unit="index"),
+    "gl_cp_bulk": rba("i2", "GRCPBCUSD", "Bulk (iron ore, coal, LNG)", "Monthly", (1, 1000), unit="index"),
+    "gl_cp_metals": rba("i2", "GRCPBMUSD", "Base metals", "Monthly", (1, 1000), unit="index"),
+    "gl_cp_rural": rba("i2", "GRCPRCUSD", "Rural", "Monthly", (1, 1000), unit="index"),
     # ----------------------------------------------------------------- Derived (computed after fetch)
     "au_cash": derived("stitch", ["au_cash_monthly", "au_cash_daily"], "Cash rate target", "Daily", RATE),
     "au_cpi_yoy": derived("stitch", ["au_cpi_q", "au_cpi_m"], "Headline CPI, YoY", "Quarterly → monthly", INFL),
@@ -110,6 +124,10 @@ SERIES: dict[str, dict] = {
                          smooth=4),
     "au_bs_yoy": derived("yoy", ["au_bs"], "RBA balance sheet, YoY change (4-wk avg)", "Weekly", BS_GROWTH,
                          smooth=4),
+    "gl_brent_wti": derived("spread", ["gl_brent", "gl_wti"], "Brent − WTI", "Daily (lagged)", (-30, 60),
+                            unit="usd"),
+    "gl_cp_all_yoy": derived("yoy", ["gl_cp_all"], "Commodity prices, YoY (RBA index, US$)", "Monthly",
+                             (-90, 500)),
 }
 
 # --------------------------------------------------------------------------- liquidity playbook
@@ -136,15 +154,42 @@ PAGES: dict[str, dict] = {
         "title": "United States",
         "recessions": "us_recession",
         "tiles": [
-            {"key": "us_fedfunds", "label": "Fed funds (effective)", "compare": "1m", "def": "policy-rate"},
-            {"key": "us_cpi_yoy", "label": "CPI inflation, YoY", "compare": "prev", "def": "cpi"},
-            {"key": "us_core_pce_yoy", "label": "Core PCE, YoY", "compare": "prev", "def": "core-inflation"},
-            {"key": "us_unrate", "label": "Unemployment rate", "compare": "prev", "def": "unemployment"},
-            {"key": "us_10y", "label": "10-year Treasury", "compare": "1m", "def": "bond-yields"},
-            {"key": "us_10y2y", "label": "Curve: 10Y − 2Y", "compare": "1m", "def": "yield-curve"},
-            {"key": "us_vix", "label": "VIX", "compare": "1m", "def": "vix"},
-            {"key": "us_hy_oas", "label": "High-yield spread", "compare": "1m", "def": "credit-spreads"},
-            {"key": "us_bs_yoy", "label": "Fed balance sheet, YoY", "compare": "1m", "def": "balance-sheet"},
+            {"key": "us_fedfunds", "label": "Fed funds (effective)", "compare": "1m", "def": "policy-rate",
+             "desc": "Effective Federal Funds Rate: the volume-weighted median rate banks charge each other for "
+                     "overnight unsecured loans of reserves, published daily by the New York Fed. The Fed steers it "
+                     "inside the FOMC's target range; it is the anchor for all other US short-term rates."},
+            {"key": "us_cpi_yoy", "label": "CPI inflation, YoY", "compare": "prev", "def": "cpi",
+             "desc": "Consumer Price Index for All Urban Consumers (BLS): the price of a fixed basket of goods and "
+                     "services bought by households, compared with the same month a year earlier. The headline "
+                     "measure includes volatile food and energy prices."},
+            {"key": "us_core_pce_yoy", "label": "Core PCE, YoY", "compare": "prev", "def": "core-inflation",
+             "desc": "Personal Consumption Expenditures price index excluding food and energy (BEA), year-on-year. "
+                     "Broader than CPI and re-weights as spending shifts. This is the inflation gauge the Fed "
+                     "targets at 2%."},
+            {"key": "us_unrate", "label": "Unemployment rate", "compare": "prev", "def": "unemployment",
+             "desc": "Share of the labour force without a job but actively looking (BLS household survey, "
+                     "seasonally adjusted, released on the first Friday of each month). Low and stable means a tight "
+                     "labour market; a rise of 0.5pp or more from the recent low has historically signalled recession."},
+            {"key": "us_10y", "label": "10-year Treasury", "compare": "1m", "def": "bond-yields",
+             "desc": "Yield on 10-year US government debt at constant maturity (US Treasury, daily). Reflects "
+                     "expected future policy rates plus a term premium, and is the benchmark for mortgages, "
+                     "corporate borrowing and equity valuations worldwide."},
+            {"key": "us_10y2y", "label": "Curve: 10Y − 2Y", "compare": "1m", "def": "yield-curve",
+             "desc": "10-year Treasury yield minus 2-year yield, in percentage points. Positive is a normal upward "
+                     "slope. Below zero (inverted) means markets expect rate cuts ahead; inversions have preceded "
+                     "every US recession since the 1970s, usually by 6 to 24 months."},
+            {"key": "us_vix", "label": "VIX", "compare": "1m", "def": "vix",
+             "desc": "CBOE Volatility Index: the market's expectation of S&P 500 volatility over the next 30 days, "
+                     "calculated from the prices of a wide strip of S&P 500 index options. Around 12 to 20 is calm, "
+                     "above 20 is elevated, and above 30 signals market stress."},
+            {"key": "us_hy_oas", "label": "High-yield spread", "compare": "1m", "def": "credit-spreads",
+             "desc": "ICE BofA US High Yield option-adjusted spread: the extra yield investors demand to hold "
+                     "sub-investment-grade (junk) corporate bonds instead of Treasuries. Widening means rising default "
+                     "fears and tighter credit; very tight spreads mean investors are complacent."},
+            {"key": "us_bs_yoy", "label": "Fed balance sheet, YoY", "compare": "1m", "def": "balance-sheet",
+             "desc": "Year-on-year change in the Federal Reserve's total assets (H.4.1 release, weekly; four-week "
+                     "average). Positive means quantitative easing (adding liquidity); negative means quantitative "
+                     "tightening (draining it). Forms the y-axis of the liquidity regime chart."},
         ],
         "charts": [
             {"id": "us-regime", "type": "quadrant", "group": "liquidity", "def": "liquidity-quadrant",
@@ -196,15 +241,42 @@ PAGES: dict[str, dict] = {
         "title": "Australia",
         "recessions": None,
         "tiles": [
-            {"key": "au_cash", "label": "RBA cash rate target", "compare": "1m", "def": "policy-rate"},
-            {"key": "au_bab6_gap", "label": "6m bank bill − cash", "compare": "1m", "def": "market-implied"},
-            {"key": "au_cpi_yoy", "label": "CPI inflation, YoY", "compare": "prev", "def": "cpi"},
-            {"key": "au_tm_yoy", "label": "Trimmed mean, YoY", "compare": "prev", "def": "core-inflation"},
-            {"key": "au_unrate", "label": "Unemployment rate", "compare": "prev", "def": "unemployment"},
-            {"key": "au_10y", "label": "10-year AGS", "compare": "1m", "def": "bond-yields"},
-            {"key": "au_avix", "label": "A-VIX", "compare": "1m", "def": "vix"},
-            {"key": "au_bbb5_spread", "label": "BBB 5Y spread", "compare": "prev", "def": "bbb-spreads"},
-            {"key": "au_bs_yoy", "label": "RBA balance sheet, YoY", "compare": "1m", "def": "balance-sheet"},
+            {"key": "au_cash", "label": "RBA cash rate target", "compare": "1m", "def": "policy-rate",
+             "desc": "The Reserve Bank of Australia's target for the overnight interbank cash rate, set by the "
+                     "Monetary Policy Board at eight meetings a year. Most Australian mortgages are variable, so "
+                     "changes pass through to households faster than in the US."},
+            {"key": "au_bab6_gap", "label": "6m bank bill − cash", "compare": "1m", "def": "market-implied",
+             "desc": "6-month bank accepted bill yield minus the cash rate target (RBA table F1). A rough market "
+                     "read of where rates are heading: positive suggests hikes are priced over the next six months, "
+                     "negative suggests cuts. Includes a small bank credit premium, so read changes more than levels."},
+            {"key": "au_cpi_yoy", "label": "CPI inflation, YoY", "compare": "prev", "def": "cpi",
+             "desc": "Headline Consumer Price Index (ABS), year-on-year. Quarterly history is joined to the complete "
+                     "monthly CPI published since 2025. Includes volatile items like fuel, travel and the timing of "
+                     "government energy rebates."},
+            {"key": "au_tm_yoy", "label": "Trimmed mean, YoY", "compare": "prev", "def": "core-inflation",
+             "desc": "ABS trimmed mean CPI: each period it drops the 15% of items with the largest price rises and "
+                     "the 15% with the largest falls, then averages the rest. This is the RBA's preferred underlying "
+                     "inflation measure, against a 2 to 3% target band."},
+            {"key": "au_unrate", "label": "Unemployment rate", "compare": "prev", "def": "unemployment",
+             "desc": "Share of the labour force without a job but actively looking (ABS Labour Force survey, "
+                     "seasonally adjusted, monthly). The RBA weighs it against its estimate of full employment, "
+                     "roughly 4 to 4.5%."},
+            {"key": "au_10y", "label": "10-year AGS", "compare": "1m", "def": "bond-yields",
+             "desc": "Yield on 10-year Australian Commonwealth Government Securities (RBA table F2, daily). Tracks "
+                     "US Treasuries closely, plus local growth and inflation expectations; the spread to the US "
+                     "10-year affects the Australian dollar."},
+            {"key": "au_avix", "label": "A-VIX", "compare": "1m", "def": "vix",
+             "desc": "S&P/ASX 200 VIX: expected volatility of the ASX 200 over the next 30 days, calculated from "
+                     "the prices of ASX 200 index (XJO) options using the same method as the US VIX. It usually sits "
+                     "a little below the VIX; spikes above 25 signal market stress."},
+            {"key": "au_bbb5_spread", "label": "BBB 5Y spread", "compare": "prev", "def": "bbb-spreads",
+             "desc": "Yield on 5-year BBB-rated Australian non-financial corporate bonds minus the 5-year government "
+                     "bond yield (RBA tables F3 and F2.1, monthly). BBB is the lowest investment-grade rating, and "
+                     "Australia has little local junk-bond market, so this is the nearest proxy for credit stress."},
+            {"key": "au_bs_yoy", "label": "RBA balance sheet, YoY", "compare": "1m", "def": "balance-sheet",
+             "desc": "Year-on-year change in the Reserve Bank's total assets (RBA table A1, weekly; four-week "
+                     "average). Rose with bond buying and the Term Funding Facility in 2020 and 2021, then shrank as "
+                     "those ran off. It is largely passive now and is not an active policy tool."},
         ],
         "charts": [
             {"id": "au-balance-sheet", "group": "liquidity", "def": "balance-sheet",
@@ -241,6 +313,86 @@ PAGES: dict[str, dict] = {
              "unit": "pp",
              "series": [{"key": "au_bbb5_spread", "slot": 1}, {"key": "au_bbb10_spread", "slot": 2},
                         {"key": "au_a5_spread", "slot": 3}]},
+        ],
+    },
+    "gl": {
+        "title": "Global",
+        "recessions": None,
+        # Prices have no "good" direction, so their tile deltas are not coloured (tone: neutral).
+        "groups": [
+            {"id": "energy", "label": "Energy"},
+            {"id": "commodities", "label": "Metals & commodities"},
+            {"id": "dollar", "label": "US dollar"},
+            {"id": "uncertainty", "label": "Uncertainty"},
+        ],
+        "tiles": [
+            {"key": "gl_brent", "label": "Brent crude", "compare": "1m", "def": "oil", "tone": "neutral",
+             "desc": "Spot price of Brent crude oil, US$ per barrel (US Energy Information Administration via "
+                     "FRED, about a week behind). Brent is the North Sea benchmark used to price roughly two-thirds "
+                     "of the world's oil, including most crude bought in Asia and Australia."},
+            {"key": "gl_wti", "label": "WTI crude", "compare": "1m", "def": "oil", "tone": "neutral",
+             "desc": "Spot price of West Texas Intermediate crude at Cushing, Oklahoma, US$ per barrel (EIA via FRED). "
+                     "The US benchmark. It usually trades a few dollars below Brent; the gap widens when US supply "
+                     "is plentiful or export routes are constrained."},
+            {"key": "gl_ovx", "label": "Oil volatility (OVX)", "compare": "1m", "def": "oil-volatility",
+             "desc": "CBOE Crude Oil Volatility Index: the market's expectation of oil price volatility over the "
+                     "next 30 days, calculated from options on the United States Oil Fund (USO) using the VIX "
+                     "method. Typically 25 to 40; spikes come with supply shocks and demand collapses."},
+            {"key": "gl_henry_hub", "label": "Henry Hub gas", "compare": "1m", "def": "natural-gas", "tone": "neutral",
+             "desc": "Spot price of natural gas at the Henry Hub in Louisiana, US$ per million BTU (EIA via FRED). "
+                     "The US benchmark. Gas is regional, so it can diverge sharply from Asian LNG prices, which "
+                     "matter more for Australian exporters."},
+            {"key": "gl_copper", "label": "Copper", "compare": "prev", "def": "copper", "tone": "neutral",
+             "desc": "IMF benchmark price of copper, US$ per tonne, monthly average. Used in construction, power "
+                     "grids, electronics and electric vehicles, so it tends to rise and fall with global "
+                     "industrial activity and Chinese demand."},
+            {"key": "gl_cp_all_yoy", "label": "Commodity prices, YoY", "compare": "prev", "def": "commodity-index",
+             "tone": "neutral",
+             "desc": "Year-on-year change in the RBA's index of commodity prices in US$ terms (table I2). Weighted by "
+                     "Australia's export mix, so iron ore, coal and LNG dominate. Rising prices lift Australia's "
+                     "terms of trade, national income and usually the Australian dollar."},
+            {"key": "gl_usd", "label": "Broad US dollar", "compare": "1m", "def": "us-dollar", "tone": "neutral",
+             "desc": "Federal Reserve Nominal Broad Dollar Index: the US dollar against a trade-weighted basket of "
+                     "26 currencies (January 2006 = 100). A rising dollar tightens financial conditions worldwide, "
+                     "because so much global debt and trade is priced in dollars."},
+            {"key": "gl_epu", "label": "Policy uncertainty", "compare": "prev", "def": "policy-uncertainty",
+             "desc": "Global Economic Policy Uncertainty Index (Baker, Bloom and Davis): a GDP-weighted average of "
+                     "20 national indices built from how often newspapers mention economy, policy and uncertainty "
+                     "together. Around 100 was normal before 2016; spikes come with trade wars, pandemics and "
+                     "elections."},
+        ],
+        "charts": [
+            {"id": "gl-oil", "group": "energy", "def": "oil",
+             "title": "Crude oil", "subtitle": "Spot prices, US$ per barrel (daily, about a week behind)", "unit": "usd",
+             "series": [{"key": "gl_brent", "slot": 1}, {"key": "gl_wti", "slot": 2}]},
+            {"id": "gl-brent-wti", "group": "energy", "def": "oil",
+             "title": "Brent − WTI spread", "subtitle": "US$ per barrel; above zero = Brent premium", "unit": "usd",
+             "refLines": [{"y": 0, "label": "Parity"}],
+             "series": [{"key": "gl_brent_wti", "slot": 1}]},
+            {"id": "gl-ovx", "group": "energy", "def": "oil-volatility",
+             "title": "Oil volatility (OVX)", "subtitle": "Implied 30-day volatility of crude oil",
+             "unit": "index", "refLines": [{"y": 50, "label": "50 (stress)"}],
+             "series": [{"key": "gl_ovx", "slot": 1}]},
+            {"id": "gl-gas", "group": "energy", "def": "natural-gas",
+             "title": "Natural gas (Henry Hub)", "subtitle": "Spot price, US$ per million BTU (daily)", "unit": "usd",
+             "series": [{"key": "gl_henry_hub", "slot": 1}]},
+            {"id": "gl-commodities", "group": "commodities", "def": "commodity-index",
+             "title": "Commodity prices (RBA index)",
+             "subtitle": "US$ terms, 2024/25 = 100; weighted by Australia's export mix", "unit": "index",
+             "refLines": [{"y": 100, "label": "2024/25 average"}],
+             "series": [{"key": "gl_cp_all", "slot": 1}, {"key": "gl_cp_bulk", "slot": 2},
+                        {"key": "gl_cp_metals", "slot": 3}, {"key": "gl_cp_rural", "slot": 4}]},
+            {"id": "gl-copper", "group": "commodities", "def": "copper",
+             "title": "Copper", "subtitle": "IMF benchmark price, US$ per tonne (monthly average)", "unit": "usd",
+             "series": [{"key": "gl_copper", "slot": 1}]},
+            {"id": "gl-usd", "group": "dollar", "def": "us-dollar",
+             "title": "Broad US dollar index", "subtitle": "Trade-weighted against 26 currencies, Jan 2006 = 100",
+             "unit": "index", "series": [{"key": "gl_usd", "slot": 1}]},
+            {"id": "gl-epu", "group": "uncertainty", "def": "policy-uncertainty",
+             "title": "Global economic policy uncertainty",
+             "subtitle": "News-based index, GDP-weighted across 20 economies (monthly)", "unit": "index",
+             "refLines": [{"y": 100, "label": "~ pre-2016 norm"}],
+             "series": [{"key": "gl_epu", "slot": 1}]},
         ],
     },
 }

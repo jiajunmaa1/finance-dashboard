@@ -8,6 +8,7 @@ A free, self-refreshing macroeconomic dashboard. It pulls key indicators from of
 |---|---|
 | **United States** (`index.html`) | **Liquidity regime quadrant** (Fed balance sheet growth vs real policy rate), Fed balance sheet, Fed funds rate and target range vs **FOMC median projections**, CPI / core CPI / core PCE (with FOMC projections), unemployment (with FOMC projection), Treasury yields (3M–30Y), yield-curve slope (10Y−2Y, 10Y−3M), **VIX**, **high-yield (junk) and investment-grade spreads**, with NBER recession shading |
 | **Australia** (`australia.html`) | RBA balance sheet, **RBA cash rate** vs market-implied path (1/3/6-month bank bills), CPI and trimmed mean (2–3% target band), unemployment (SA and trend), AGS yields (2Y–10Y), 10Y−2Y slope, **A-VIX** (with US VIX for reference), BBB and A corporate spreads to AGS |
+| **Global** (`global.html`) | Brent and WTI crude (plus the Brent − WTI spread), oil volatility (OVX), Henry Hub gas, copper, the RBA commodity price index in US$ (all items, bulk, base metals, rural), the broad US dollar index, global economic policy uncertainty |
 | **Definitions** (`definitions.html`) | How to interpret every indicator: rules of thumb, thresholds, a US ↔ AU equivalents table, and how the liquidity regimes are defined |
 
 Every dashboard page has KPI tiles (latest value, change, as-of date), hover tooltips on every chart, a date-range slicer (1Y / 2Y / 5Y / 10Y / Max or custom dates), theme filters (policy, inflation & jobs, bonds, risk & credit), a recession-shading toggle (US), per-chart table view and CSV download, light/dark themes, and badges for stale or lagging data.
@@ -60,7 +61,7 @@ pipeline/            Python data pipeline (stdlib only)
   sources/           adapters: fred.py, rba.py, abs.py, yahoo.py, ft.py
   transforms.py      stitch / spread / year-end / recession ranges
 site/                static website (deployed as-is)
-  index.html, australia.html, definitions.html
+  index.html, australia.html, global.html, definitions.html
   assets/            dashboard.js, styles.css, theme.js
   data/              generated JSON (git-ignored)
 tests/               offline unit tests

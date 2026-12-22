@@ -57,6 +57,8 @@
     if (typeof v === "string") return v;
     if (unit === "$tn") return "$" + v.toFixed(2) + "tn";
     if (unit === "$bn") return "$" + v.toFixed(0) + "bn";
+    if (unit === "usd") return (v < 0 ? "−" : "") + "US$" + Math.abs(v).toLocaleString("en-US",
+      Math.abs(v) >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (unit === "index") return v.toFixed(1);
     if (unit === "pp") return v.toFixed(2) + " pp";
     return v.toFixed(2) + "%";
@@ -64,12 +66,13 @@
   function fmtAxis(v, unit) {
     const s = Math.abs(v) >= 10 || Number.isInteger(v) ? String(Math.round(v * 10) / 10) : v.toFixed(1);
     if (unit === "$tn" || unit === "$bn") return "$" + s + unit.slice(1);
+    if (unit === "usd") return (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 1 });
     return unit === "%" ? s + "%" : s;
   }
   function fmtDelta(d, unit) {
     if (Math.abs(d) < 1e-9) return "unchanged";
     const arrow = d > 0 ? "▲ " : "▼ ";
-    if (unit === "$tn" || unit === "$bn") return arrow + fmtVal(Math.abs(d), unit);
+    if (unit === "$tn" || unit === "$bn" || unit === "usd") return arrow + fmtVal(Math.abs(d), unit);
     return unit === "index" ? arrow + Math.abs(d).toFixed(1) + " pts" : arrow + Math.abs(d).toFixed(2) + " pp";
   }
   function colors() {
@@ -196,9 +199,14 @@
       const head = el("div", { class: "tile-head" },
         el("span", { class: "tile-label", text: tile.label, title: tile.label }),
         el("a", { class: "info", href: "definitions.html#" + tile.def, title: "How to read: " + tile.label, "aria-label": "Definition of " + tile.label, text: "?" }));
+      // Hover/focus explainer. The tile is focusable so keyboard and touch users can open it too.
+      const tipId = "tip-" + tile.key;
+      const tip = tile.desc ? el("div", { class: "tile-tip", id: tipId, role: "tooltip" },
+        el("strong", { text: tile.label }), el("p", { text: tile.desc })) : null;
+      const tileAttrs = tile.desc ? { class: "tile has-tip", tabindex: "0", "aria-describedby": tipId } : { class: "tile" };
       if (!hasData(s)) {
-        root.append(el("div", { class: "tile" }, head, el("div", { class: "tile-value", text: "–" }),
-          el("div", { class: "tile-delta" }, ...statusBadges([tile.key]))));
+        root.append(el("div", tileAttrs, head, el("div", { class: "tile-value", text: "–" }),
+          el("div", { class: "tile-delta" }, ...statusBadges([tile.key])), tip));
         continue;
       }
       const data = s.data;
@@ -212,15 +220,17 @@
         for (let i = data.length - 1; i >= 0; i--) if (ts(data[i][0]) <= target) { cmp = data[i]; break; }
         cmpLabel = tile.compare === "1y" ? "vs 1Y ago" : "vs 1M ago";
       }
-      const lowerIsBetter = ["unemployment", "vix", "credit-spreads", "bbb-spreads", "cpi", "core-inflation"].includes(tile.def);
+      const lowerIsBetter = ["unemployment", "vix", "credit-spreads", "bbb-spreads", "cpi", "core-inflation",
+        "oil-volatility", "policy-uncertainty"].includes(tile.def);
       const change = cmp ? (lastV - cmp[1]) * (lowerIsBetter ? -1 : 1) : 0;
-      const trend = change > 0 ? "positive" : change < 0 ? "negative" : "";
+      // tone "neutral": prices and FX have no good/bad direction, so the delta is left uncoloured.
+      const trend = tile.tone === "neutral" ? "" : change > 0 ? "positive" : change < 0 ? "negative" : "";
       const delta = cmp ? el("div", { class: "tile-delta" }, el("strong", { class: trend, text: fmtDelta(lastV - cmp[1], s.unit) }), " " + cmpLabel) : el("div", { class: "tile-delta", text: " " });
       const badges = statusBadges([tile.key]);
-      root.append(el("div", { class: "tile" }, head,
+      root.append(el("div", tileAttrs, head,
         el("div", { class: "tile-value", text: fmtVal(lastV, s.unit) }),
         delta,
-        el("div", { class: "tile-asof" }, "as of " + fmtDate(lastD, s.frequency) + " ", ...badges)));
+        el("div", { class: "tile-asof" }, "as of " + fmtDate(lastD, s.frequency) + " ", ...badges), tip));
     }
   }
 
@@ -570,7 +580,7 @@
   }
 
   let selectedMonth = null;
-  const monthLabel = m => m.slice(5) + "-" + m.slice(0, 4);
+  const monthLabel = fmtMonth; // "Nov 2026"
 
   function renderQuadrant(chart, win) {
     const all = quadrantPoints(chart);
@@ -696,15 +706,25 @@
     const C = colors(), Q = bundle.playbook.quadrants;
     const counts = {};
     pts.forEach(p => { counts[p.q] = (counts[p.q] || 0) + 1; });
-    const picker = el("select", { "aria-label": "Regime month", onchange: event => {
+    // Newest first, grouped by year so a long history stays scannable.
+    const byYear = new Map();
+    for (const p of pts.slice().reverse()) {
+      const y = p.m.slice(0, 4);
+      if (!byYear.has(y)) byYear.set(y, []);
+      byYear.get(y).push(el("option", { value: p.m, selected: p === point,
+        text: monthLabel(p.m) + (p === pts.at(-1) ? " (latest)" : "") }));
+    }
+    const picker = el("select", { class: "date-input month-select", id: "month-" + chart.id, onchange: event => {
       selectedMonth = event.target.value;
       renderQuadrant(chart, globalWindow());
-      document.getElementById("regime-now-" + chart.id).querySelector("select").focus();
-    } }, ...pts.slice().reverse().map(p => el("option", {
-      value: p.m, selected: p === point, text: monthLabel(p.m) + (p === pts.at(-1) ? " · Latest" : "")
-    })));
-    document.getElementById("regime-now-" + chart.id).replaceChildren(picker,
-      el("span", { class: "regime-name" }, swatch(C.series[Q[point.q].slot - 1]), Q[point.q].name));
+      document.getElementById("month-" + chart.id).focus();
+    } }, ...Array.from(byYear, ([y, opts]) => el("optgroup", { label: y }, ...opts)));
+    const latestBtn = point === pts.at(-1) ? null : el("button", { type: "button", class: "link-btn", text: "Back to latest",
+      onclick: () => { selectedMonth = null; renderQuadrant(chart, globalWindow()); } });
+    document.getElementById("regime-now-" + chart.id).replaceChildren(
+      el("label", { class: "regime-label", for: "month-" + chart.id, text: "Month" }), picker,
+      el("span", { class: "regime-name" }, swatch(C.series[Q[point.q].slot - 1]), Q[point.q].name),
+      ...(latestBtn ? [latestBtn] : []));
     document.getElementById("playbook-" + chart.id).replaceChildren(
       el("table", {},
         el("thead", {}, el("tr", {}, ...["Regime", "Share of months"].map(h => el("th", { scope: "col", text: h })))),

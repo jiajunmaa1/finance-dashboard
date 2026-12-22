@@ -50,7 +50,7 @@ Exit codes: `0` success (including partial failures, unless `--strict`), `1` str
    - `yoy(series, smooth=4)`: % change vs about one year earlier, computed on a 4-observation moving average. Used for balance sheet growth.
    - `to_ranges(USREC)`: turns the 0/1 recession indicator into shaded date ranges.
 8. **Flag overdue series.** A series is overdue if its last observation is older than 10 / 80 / 200 days (daily / monthly / quarterly).
-9. **Write** `us.json`, `au.json` and `status.json`.
+9. **Write** `us.json`, `au.json`, `gl.json` and `status.json`.
 
 ### Bundle format (`site/data/<page>.json`)
 

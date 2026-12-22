@@ -26,7 +26,7 @@ class ValidationError(ValueError):
 
 # Max expected age (days) of the latest observation, by frequency. Older = "overdue",
 # which usually means a source discontinued or renamed a series.
-MAX_AGE_DAYS = {"Daily": 10, "Weekly": 21, "Monthly": 80, "Quarterly": 200, "Quarterly → monthly": 80}
+MAX_AGE_DAYS = {"Daily": 10, "Daily (lagged)": 18, "Weekly": 21, "Monthly": 80, "Quarterly": 200, "Quarterly → monthly": 80}
 
 
 def is_overdue(spec: dict, last_date: str | None, today: str) -> bool:
@@ -181,7 +181,10 @@ def run(out_dir: Path, *, seed_url: str | None = None, strict: bool = False) -> 
                 inputs = [results[k] for k in spec["inputs"]]
                 missing = [k for k, r in zip(spec["inputs"], inputs) if not r["data"]]
                 if missing:
-                    raise FetchError(f"inputs unavailable: {', '.join(missing)}")
+                    # Carry the root cause through so the page can say e.g. "needs a FRED API key".
+                    causes = {results[k].get("error") or "" for k in missing}
+                    hint = " (FRED_API_KEY is not set)" if any("FRED_API_KEY" in c for c in causes) else ""
+                    raise FetchError(f"inputs unavailable: {', '.join(missing)}{hint}")
                 data = compute_derived(spec, [[tuple(p) for p in r["data"]] for r in inputs])
                 stale_inputs = [k for k, r in zip(spec["inputs"], inputs) if r["status"] != "ok"]
             else:
@@ -230,7 +233,7 @@ def run(out_dir: Path, *, seed_url: str | None = None, strict: bool = False) -> 
             recessions = transforms.to_ranges([tuple(p) for p in rec["data"]]) if rec["data"] \
                 else prev_recessions.get(page_id)
         bundle = {
-            "page": page_id, "title": page["title"], "generated_at": now, "groups": GROUPS,
+            "page": page_id, "title": page["title"], "generated_at": now, "groups": page.get("groups", GROUPS),
             "tiles": page["tiles"], "charts": page["charts"], "recessions": recessions,
             "playbook": PLAYBOOK, "series": series_out,
         }
